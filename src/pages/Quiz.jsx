@@ -1,97 +1,108 @@
-
-import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { questions } from "../data/questions";
+import { api } from "../services/api";
 import "../css/Quiz.css";
 
-// Choose 10 random questions from the 25
-function getRandomQuestions() {
-  const shuffled = [...questions];
-
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-
-  return shuffled.slice(0, 10);
-}
-
 export default function Quiz() {
-  const [quizQuestions] = useState(getRandomQuestions);
-  const [current, setCurrent] = useState(0);
-  const [score, setScore] = useState(0);
-  const [selected, setSelected] = useState(null);
+    const [quiz, setQuiz] = useState(null);
+    const [current, setCurrent] = useState(0);
+    const [answers, setAnswers] = useState([]);
+    const [selected, setSelected] = useState(null);
+    const [error, setError] = useState("");
+    const [busy, setBusy] = useState(false);
 
-  const navigate = useNavigate();
-  const question = quizQuestions[current];
+    const navigate = useNavigate();
 
-  function nextQuestion() {
-    if (selected === null) return;
+    useEffect(() => {
+        let active = true;
 
-    const newScore =
-      score + (selected === question.answer ? 1 : 0);
+        api("/quiz/start")
+            .then(data => {
+                if (active) setQuiz(data);
+            })
+            .catch(err => {
+                if (active) setError(err.message);
+            });
 
-    if (current === quizQuestions.length - 1) {
-      navigate("/results", {
-        state: {
-          score: newScore,
-          total: quizQuestions.length,
-        },
-      });
-    } else {
-      setScore(newScore);
-      setCurrent(current + 1);
-      setSelected(null);
+        return () => { active = false; };
+    }, []);
+
+    async function nextQuestion() {
+        if (selected === null || busy) return;
+
+        const updatedAnswers = [...answers, selected];
+
+        if (current === quiz.questions.length - 1) {
+            setBusy(true);
+            setError("");
+
+            try {
+                const result = await api("/quiz/submit", "POST", {
+                    attempt_id: quiz.attempt_id,
+                    answers: updatedAnswers
+                });
+
+                navigate("/results", { state: result });
+            } catch (err) {
+                setError(err.message);
+            } finally {
+                setBusy(false);
+            }
+        } else {
+            setAnswers(updatedAnswers);
+            setCurrent(current + 1);
+            setSelected(null);
+        }
     }
-  }
 
-  return (
-    <main className="quiz" dir="rtl">
-      <h1>اختبار رخصة قيادة السيارة</h1>
+    if (!quiz) {
+        return (
+            <main className="quiz" dir="rtl">
+                <h2>{error || "جاري تحميل الأسئلة..."}</h2>
+            </main>
+        );
+    }
 
-      <p>
-        السؤال {current + 1} من {quizQuestions.length}
-      </p>
+    const question = quiz.questions[current];
 
-      <div className="progress">
-        <div
-          className="progress-bar"
-          style={{
-            width: `${((current + 1) / quizQuestions.length) * 100}%`,
-          }}
-        />
-      </div>
+    return (
+        <main className="quiz" dir="rtl">
+            <h1>اختبار رخصة قيادة السيارة</h1>
 
-      <h2>{question.question}</h2>
+            <p>السؤال {current + 1} من {quiz.questions.length}</p>
 
-      {question.image && (
-        <img src={question.image} alt="إشارة مرور" />
-      )}
+            <div className="progress">
+                <div className="progress-bar" style={{
+                    width: `${(current + 1) / quiz.questions.length * 100}%`
+                }} />
+            </div>
 
-      {question.options.map((option, index) => (
-        <label
-          key={index}
-          className={`option ${selected === index ? "selected" : ""}`}
-        >
-          <input
-            type="radio"
-            name="answer"
-            checked={selected === index}
-            onChange={() => setSelected(index)}
-          />
-          {" "}{option}
-        </label>
-      ))}
+            <h2>{question.question}</h2>
 
-      <button
-        className="next-btn"
-        onClick={nextQuestion}
-        disabled={selected === null}
-      >
-        {current === quizQuestions.length - 1
-          ? "عرض النتيجة"
-          : "السؤال التالي"}
-      </button>
-    </main>
-  );
+            {question.image && (
+                <img src={`${import.meta.env.BASE_URL}${question.image}`}
+                    alt="إشارة مرور" />
+            )}
+
+            {question.options.map((option, index) => (
+                <label key={index}
+                    className={`option ${selected === index ? "selected" : ""}`}>
+                    <input type="radio" name="answer"
+                        checked={selected === index}
+                        disabled={busy}
+                        onChange={() => setSelected(index)} />
+                    {" "}{option}
+                </label>
+            ))}
+
+            {error && <div className="error-message">{error}</div>}
+
+            <button className="next-btn" onClick={nextQuestion}
+                disabled={selected === null || busy}>
+                {busy ? "جاري حفظ النتيجة..." :
+                    current === quiz.questions.length - 1
+                    ? "عرض النتيجة" : "السؤال التالي"}
+            </button>
+        </main>
+    );
 }
