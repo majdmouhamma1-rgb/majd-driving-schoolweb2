@@ -15,6 +15,20 @@ traffic sign quizzes.
 - Backend: https://majd-driving-schoolweb2-production.up.railway.app/
 - GitHub: https://github.com/majdmouhamma1-rgb/majd-driving-schoolweb2
 
+## Screenshots
+
+### Administrator dashboard
+
+The dashboard shows quiz totals, pass and fail counts, and each student's average score.
+
+![Administrator dashboard showing 25 questions and two completed quizzes](screenshots/phase2-admin-dashboard.webp)
+
+### Add a driving question
+
+Administrators can preview a traffic sign, enter four options, and select the correct answer.
+
+![Add New Question form with a traffic sign preview and four answer fields](screenshots/phase2-add-question.webp)
+
 ## Technologies Used
 
 - React.js
