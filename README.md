@@ -1,73 +1,129 @@
-# Driving School Quiz Application
+﻿# Majd Driving School - DriveSmart
+
+## CSCI426 - Advanced Web Programming
+### Phase 2 - Fall 2026-2027
 
 ## Project Description
 
-This project is a driving license practice application developed using ReactJS.
+DriveSmart is a full-stack web application that helps students
+prepare for their driving license examination through interactive
+traffic sign quizzes.
 
-The application helps students prepare for their driving license exams by practicing questions about traffic rules and road signs.
+## Live Links
 
-## Features
-
-- Driving license practice questions
-- Car and motorcycle driving tests
-- Multiple-choice questions
-- Score calculation
-- Results and answer review
-- Arabic, English, and French question categories
-- Responsive design for mobile and desktop
+- Website: https://majdmouhamma1-rgb.github.io/majd-driving-schoolweb2/
+- Backend: https://majd-driving-schoolweb2-production.up.railway.app/
+- GitHub: https://github.com/majdmouhamma1-rgb/majd-driving-schoolweb2
 
 ## Technologies Used
 
-- ReactJS
-- JavaScript
-- HTML
-- CSS
+- React.js
 - Vite
+- HTML and CSS
+- Node.js
+- Express.js
+- MySQL
+- JWT Authentication
+- bcrypt
 - Git and GitHub
+- GitHub Pages
+- Railway
 
-## Installation
+## Student Features
 
-1. Clone the GitHub repository.
-2. Open the project folder in VS Code.
-3. Open the terminal.
-4. Install dependencies:
+- Account registration and login
+- Random quizzes with 10 questions
+- Traffic sign identification
+- Automatic score calculation
+- Pass or fail evaluation
+- Personal dashboard
+- Quiz history and performance statistics
+- Persistent login
 
-   `npm install`
+## Administrator Features
 
-5. Start the project:
+- Administrator dashboard
+- Student performance monitoring
+- Create new questions
+- Read existing questions
+- Update questions
+- Delete questions
+- Search questions
+- View quiz statistics
 
-   `npm run dev`
+## Database Structure
 
-6. Open the localhost address shown in the terminal.
+The MySQL database contains four tables:
 
-## Screenshots
+- users
+- questions
+- results
+- quiz_attempts
 
-Screenshots of the application will be added as the React pages are developed.
+Foreign keys connect users to their quiz attempts and results.
 
-## Author
+## Security
 
-Majd Mouhammad  
-+961 81 342 594
+- Password hashing using bcrypt
+- JWT-based authentication
+- Role-based access control
+- Protected routes
+- Input validation
+- Parameterized SQL queries
+- Server-side quiz scoring
+- Duplicate submission prevention
+- Environment variables for credentials
 
-## Course
+## Local Installation
 
-CSCI426 – Advanced Web Programming
+Clone the repository:
 
-Project Phase 1 – Fall 2026
+    git clone https://github.com/majdmouhamma1-rgb/majd-driving-schoolweb2.git
 
-## Website Screenshots
+Install frontend dependencies:
 
-### Home Page
-![Home Page](screenshots/home.png)
+    npm install
 
-### Quiz Page
-![Quiz Page](screenshots/quiz.png)
+Install backend dependencies:
 
-### Results Page
-![Results Page](screenshots/results.png)
+    cd backend
+    npm install
 
-### About Page
-![About Page](screenshots/about.png)
+Create a backend/.env file containing:
 
-### Contact Page
-![Contact Page](screenshots/contact.png)
+    PORT=5000
+    DATABASE_URL=your_mysql_connection_url
+    JWT_SECRET=your_secure_random_secret
+
+Initialize an empty MySQL database:
+
+    node database/setup.js
+    node database/seed.js
+
+Also execute database/attempts.sql in the MySQL database.
+
+Start the backend:
+
+    npm start
+
+Open another terminal in the project root:
+
+    npm run dev
+
+## Deployment
+
+The frontend is hosted on GitHub Pages.
+The backend and MySQL database are hosted on Railway.
+
+## Future Improvements
+
+- Email notifications
+- Additional driving questions
+- Advanced performance charts
+- Password recovery
+- Multiple difficulty levels
+
+## Academic Purpose
+
+This project was developed for CSCI426 Advanced Web Programming
+at Lebanese International University.
